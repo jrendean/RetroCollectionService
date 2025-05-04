@@ -1,0 +1,33 @@
+@page "/computer-list"
+
+@using VintageComputerCatalog.Web.Models
+@inject HttpClient Http
+
+<h3>Computer List</h3>
+
+@if (computers == null)
+{
+    <p><em>Loading...</em></p>
+}
+else if (computers.Count == 0)
+{
+    <p>No computers available.</p>
+}
+else
+{
+    <ul>
+        @foreach (var computer in computers)
+        {
+            <li>@computer.Name (@computer.Year)</li>
+        }
+    </ul>
+}
+
+@code {
+    private List<Computer> computers;
+
+    protected override async Task OnInitializedAsync()
+    {
+        computers = await Http.GetFromJsonAsync<List<Computer>>("api/computers");
+    }
+}

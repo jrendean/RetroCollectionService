@@ -1,0 +1,281 @@
+﻿@page "/addcomputer"
+@using RetroCollectionService.DataModels
+@using RetroCollectionService.Web.Components.SubForm
+@inject NavigationManager Navigation
+@inject ComputersApiClient ComputersApi
+@* @rendermode InteractiveServer *@
+@* @attribute [RenderModeServer]
+@attribute [RenderModeInteractiveServer] *@
+
+<PageTitle>Add New Computer</PageTitle>
+
+<div class="container">
+    <h1>Add New Retro Computer</h1>
+
+    <EditForm Model="@computer" OnValidSubmit="HandleValidSubmit">
+        <DataAnnotationsValidator />
+        @* <ObjectGraphDataAnnotationsValidator /> *@
+
+        <legend>General</legend>
+
+        <div class="form-group row">
+            <div class="col-md-2">
+                <label class="col-form-label">Manufacturer</label>
+                <InputText @bind-Value="computer.Manufacturer" class="form-control" placeholder="Apple" />
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label">Model</label>
+                <InputText @bind-Value="computer.Model" class="form-control" placeholder="PowerBook" />
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label">Type</label>
+                <InputSelect @bind-Value="computer.Type" class="form-select">
+                    <option selected disabled></option>
+                    @foreach (var type in Enum.GetValues<ComputerTypes>())
+                    {
+                        <option value="@type">@type.GetDisplayName()</option>
+                    }
+                </InputSelect>
+            </div>
+        </div>
+        <br/>
+
+        @if (computer?.Type == ComputerTypes.Laptop)
+        {
+            <legend>Screen</legend>
+            <ScreenForm @bind-Value="computer.Screen" />
+            <br/>
+
+            <legend>Battery</legend>
+            <BatteryForm @bind-Value="computer.Battery" />
+            <br/>
+        }
+
+        <legend>Motherboard</legend>
+        <MotherboardForm @bind-Value="computer.Motherboard" />
+        <br/>
+
+        <legend>CPU</legend>
+        <CpuForm @bind-Value="computer.Cpu" />
+        <br/>
+
+        <legend>RAM</legend>
+        <RamForm Item="new Ram()" OnAdd="AddRam" IsNew="true" />
+        @if (computer.Ram == null)
+        {
+            <p>No RAM. Add some.</p>
+        }
+        else
+        {
+            @foreach (var ram in computer.Ram)
+            {
+                <p><RamForm Item="ram" OnRemove="RemoveRam" /></p>
+            }
+        }
+        <br/>
+
+        <legend>Drives</legend>
+        <DriveForm Item="new Drive()" OnAdd="AddDrive" IsNew="true" />
+        @if (computer.Drives == null)
+        {
+            <p>No Drives. Add some.</p>
+        }
+        else
+        {
+            @foreach (var drive in computer.Drives)
+            {
+                <DriveForm Item="drive" OnRemove="RemoveDrive" />
+            }
+        }
+        <br/>
+
+        <legend>Expansion Cards</legend>
+        <ExpansionCardForm Item="new ExpansionCard()" OnAdd="AddExpansionCard" IsNew="true" />
+        @if (computer.ExpansionCards == null)
+        {
+            <p>No Expansion Cards. Add some.</p>
+        }
+        else
+        {
+            @foreach (var expansionCard in computer.ExpansionCards)
+            {
+                <ExpansionCardForm Item="expansionCard" OnRemove="RemoveExpansionCard" />
+            }
+        }
+        <br/>
+
+        <legend>Operating Systems</legend>
+        <OperatingSystemForm Item="new DataModels.OperatingSystem()" OnAdd="AddOperatingSystem" IsNew="true" />
+        @if (computer.OperatingSystems == null)
+        {
+            <p>No Operating Systems. Add some.</p>
+        }
+        else
+        {
+            @foreach (var operatingSystem in computer.OperatingSystems)
+            {
+                <OperatingSystemForm Item="operatingSystem" OnRemove="RemoveOperatingSystem" />
+            }
+        }
+        <br/>
+
+
+        <div class="mb-3">
+            <legend>Photos</legend>
+
+            <InputFile OnChange="OnFileChange" multiple class="form-control" accept="image/*" />
+        </div>
+
+        @if (_selectedFiles.Any())
+        {
+            <div class="mb-3">
+                <h5>Selected Images:</h5>
+                <div class="row">
+                    @foreach (var file in _selectedFiles)
+                    {
+                        <div class="col-md-3">
+                            <div class="card">
+                                <img src="@file.ObjectUrl" class="card-img-top" alt="Preview" />
+                                <div class="card-body">
+                                    <button type="button" class="btn btn-danger btn-sm" 
+                                            @onclick="() => RemoveFile(file)">
+                                        Remove
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+        <br/>
+
+        <button type="submit" class="btn btn-primary">Save</button>
+        <button type="button" class="btn btn-secondary" @onclick="Cancel">Cancel</button>
+
+    </EditForm>
+
+    <br/>
+    <br/>
+
+</div>
+
+@code {
+    private Computer computer = new();
+    private List<ImageFile> _selectedFiles = new();
+
+    private class ImageFile
+    {
+        public string Name { get; set; } = string.Empty;
+        public string ObjectUrl { get; set; } = string.Empty;
+        public IBrowserFile File { get; set; } = null!;
+    }
+
+    private async Task OnFileChange(InputFileChangeEventArgs e)
+    {
+        foreach (var file in e.GetMultipleFiles())
+        {
+            var imageFile = new ImageFile
+            {
+                Name = file.Name,
+                File = file,
+                ObjectUrl = await CreateObjectUrl(file)
+            };
+            _selectedFiles.Add(imageFile);
+        }
+    }
+
+    private async Task<string> CreateObjectUrl(IBrowserFile file)
+    {
+        var buffer = new byte[file.Size];
+        await file.OpenReadStream().ReadAsync(buffer);
+        return $"data:{file.ContentType};base64,{Convert.ToBase64String(buffer)}";
+    }
+
+    private void RemoveFile(ImageFile file)
+    {
+        _selectedFiles.Remove(file);
+    }
+
+    private async Task RemoveRam(Ram ram)
+    {
+        computer.Ram!.Remove(ram);
+        await InvokeAsync(StateHasChanged);
+    }
+    private async Task AddRam(Ram ram)
+    {
+        if (computer.Ram == null)
+        {
+            computer.Ram = new();
+        }
+        computer.Ram.Add(ram);
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task RemoveDrive(Drive drive)
+    {
+        computer.Drives!.Remove(drive);
+        await InvokeAsync(StateHasChanged);
+    }
+    private async Task AddDrive(Drive drive)
+    {
+        if (computer.Drives == null)
+        {
+            computer.Drives = new();
+        }
+        computer.Drives.Add(drive);
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task RemoveExpansionCard(ExpansionCard expansionCard)
+    {
+        computer.ExpansionCards!.Remove(expansionCard);
+        await InvokeAsync(StateHasChanged);
+    }
+    private async Task AddExpansionCard(ExpansionCard expansionCard)
+    {
+        if (computer.ExpansionCards == null)
+        {
+            computer.ExpansionCards = new();
+        }
+        computer.ExpansionCards.Add(expansionCard);
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task RemoveOperatingSystem(DataModels.OperatingSystem operatingSystem)
+    {
+        computer.OperatingSystems!.Remove(operatingSystem);
+        await InvokeAsync(StateHasChanged);
+    }
+    private async Task AddOperatingSystem(DataModels.OperatingSystem operatingSystem)
+    {
+        if (computer.OperatingSystems == null)
+        {
+            computer.OperatingSystems = new();
+        }
+        computer.OperatingSystems.Add(operatingSystem);
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        // TODO: Implement image upload to blob storage
+        var response = await this.ComputersApi.CreateComputerAsync(computer);
+        if (response.IsSuccessStatusCode)
+        {
+            Navigation.NavigateTo("/");
+        }
+        else
+        {
+            var foo = await response.Content.ReadAsStringAsync();
+            Console.WriteLine(foo);
+        }
+    }
+
+    private void Cancel()
+    {
+        Navigation.NavigateTo("/");
+    }
+}

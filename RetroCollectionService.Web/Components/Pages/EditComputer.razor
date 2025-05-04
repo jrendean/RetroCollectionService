@@ -1,0 +1,239 @@
+﻿@page "/editcomputer/{Id}"
+@using RetroCollectionService.DataModels
+@using RetroCollectionService.Web.Components.SubForm
+@inject NavigationManager Navigation
+@inject ComputersApiClient ComputersApi
+@* @rendermode InteractiveServer *@
+@* @attribute [RenderModeServer]
+@attribute [RenderModeInteractiveServer] *@
+
+<PageTitle>Edit Computer</PageTitle>
+@if (computer == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="container">
+        <h1>Edit Retro Computer</h1>
+
+        <EditForm Model="@computer" OnValidSubmit="HandleValidSubmit">
+            <DataAnnotationsValidator />
+
+            <div class="form-group row">
+                <label class="form-label">Type</label>
+                <InputSelect @bind-Value="computer.Type" class="form-select">
+                    @foreach (var type in Enum.GetValues<ComputerTypes>())
+                    {
+                        <option value="@type">@type.GetDisplayName()</option>
+                    }
+                </InputSelect>
+            </div>
+
+            <div class="mb-3">
+                <label class="col-form-label">Manufacturer</label>
+                <div class="col-sm-10"><InputText @bind-Value="computer.Manufacturer" class="form-control" /></div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Model</label>
+                <InputText @bind-Value="computer.Model" class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <h3>Motherboard</h3>
+                <hr/>
+                <MotherboardForm @bind-Value="computer.Motherboard" />
+            </div>
+
+            <div class="mb-3">
+                <h3>CPU</h3>
+                <hr/>
+                <CpuForm @bind-Value="computer.Cpu" />
+            </div>
+
+            <div class="mb-3">
+                <h3>RAM</h3>
+                <hr/>
+                @foreach (var ram in computer.Ram ?? Enumerable.Empty<Ram>())
+                {
+                    <RamForm Item="ram" OnRemove="RemoveRam" />
+                }
+                <h4>Add</h4>
+                <RamForm Item="new Ram()" OnAdd="AddRam" IsNew="true" />
+            </div>
+
+            <div class="mb-3">
+                <h3>Drives</h3>
+                <hr/>
+                @foreach (var drive in computer.Drives ?? Enumerable.Empty<Drive>())
+                {
+                    <DriveForm Item="drive" OnRemove="RemoveDrive" />
+                }
+                <h4>Add</h4>
+                <DriveForm Item="new Drive()" OnAdd="AddDrive" IsNew="true" />
+            </div>
+
+            <div class="mb-3">
+                <h3>Expansion Cards</h3>
+                <hr/>
+                @foreach (var expansionCard in computer.ExpansionCards ?? Enumerable.Empty<ExpansionCard>())
+                {
+                    <ExpansionCardForm Item="expansionCard" OnRemove="RemoveExpansionCard" />
+                }
+                <h4>Add</h4>
+                <ExpansionCardForm Item="new ExpansionCard()" OnAdd="AddExpansionCard" IsNew="true" />
+            </div>
+
+            <div class="mb-3">
+                <h3>Photos</h3>
+                <hr/>
+                <InputFile OnChange="OnFileChange" multiple class="form-control" accept="image/*" />
+            </div>
+
+            @if (_selectedFiles.Any())
+            {
+                <div class="mb-3">
+                    <h5>Selected Images:</h5>
+                    <div class="row">
+                        @foreach (var file in _selectedFiles)
+                        {
+                            <div class="col-md-3">
+                                <div class="card">
+                                    <img src="@file.ObjectUrl" class="card-img-top" alt="Preview" />
+                                    <div class="card-body">
+                                        <button type="button" class="btn btn-danger btn-sm" 
+                                                @onclick="() => RemoveFile(file)">
+                                            Remove
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+
+            <button type="submit" class="btn btn-primary">Save</button>
+            <button type="button" class="btn btn-secondary" @onclick="Cancel">Cancel</button>
+        </EditForm>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public string? Id { get; set; }
+
+    private Computer computer;
+
+    private List<ImageFile> _selectedFiles = new();
+    protected override async Task OnInitializedAsync()
+    {
+        if (!string.IsNullOrEmpty(Id))
+        {
+            computer = await this.ComputersApi.GetComputer(Guid.Parse(Id));
+            if (computer == null)
+            {
+                Navigation.NavigateTo("/");
+            }
+        }
+    }
+
+    private class ImageFile
+    {
+        public string Name { get; set; } = string.Empty;
+        public string ObjectUrl { get; set; } = string.Empty;
+        public IBrowserFile File { get; set; } = null!;
+    }
+
+    private async Task OnFileChange(InputFileChangeEventArgs e)
+    {
+        foreach (var file in e.GetMultipleFiles())
+        {
+            var imageFile = new ImageFile
+            {
+                Name = file.Name,
+                File = file,
+                ObjectUrl = await CreateObjectUrl(file)
+            };
+            _selectedFiles.Add(imageFile);
+        }
+    }
+
+    private async Task<string> CreateObjectUrl(IBrowserFile file)
+    {
+        var buffer = new byte[file.Size];
+        await file.OpenReadStream().ReadAsync(buffer);
+        return $"data:{file.ContentType};base64,{Convert.ToBase64String(buffer)}";
+    }
+
+    private void RemoveFile(ImageFile file)
+    {
+        _selectedFiles.Remove(file);
+    }
+
+    private async Task RemoveRam(Ram ram)
+    {
+        computer.Ram.Remove(ram);
+        await InvokeAsync(StateHasChanged);
+    }
+    private async Task AddRam(Ram ram)
+    {
+        if (computer.Ram == null)
+        {
+            computer.Ram = new();
+        }
+        computer.Ram.Add(ram);
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task RemoveDrive(Drive drive)
+    {
+        computer.Drives.Remove(drive);
+        await InvokeAsync(StateHasChanged);
+    }
+    private async Task AddDrive(Drive drive)
+    {
+        if (computer.Drives == null)
+        {
+            computer.Drives = new();
+        }
+        computer.Drives.Add(drive);
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task RemoveExpansionCard(ExpansionCard expansionCard)
+    {
+        computer.ExpansionCards.Remove(expansionCard);
+        await InvokeAsync(StateHasChanged);
+    }
+    private async Task AddExpansionCard(ExpansionCard expansionCard)
+    {
+        if (computer.ExpansionCards == null)
+        {
+            computer.ExpansionCards = new();
+        }
+        computer.ExpansionCards.Add(expansionCard);
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        // TODO: Implement image upload to blob storage
+        var response = await this.ComputersApi.CreateComputerAsync(computer);
+        if (response.IsSuccessStatusCode)
+        {
+            Navigation.NavigateTo("/");
+        }
+        else
+        {
+            var foo = await response.Content.ReadAsStringAsync();
+            Console.WriteLine(foo);
+        }
+    }
+
+    private void Cancel()
+    {
+        Navigation.NavigateTo("/");
+    }
+}

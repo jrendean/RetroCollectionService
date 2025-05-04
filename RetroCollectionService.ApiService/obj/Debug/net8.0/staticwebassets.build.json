@@ -1,0 +1,11 @@
+{
+  "Version": 1,
+  "Hash": "PZfu1P4kwV1ipscGWW33pzktAZkk1/uXHVi7ITyh8M8=",
+  "Source": "RetroCollectionService.ApiService",
+  "BasePath": "_content/RetroCollectionService.ApiService",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": []
+}

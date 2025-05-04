@@ -1,0 +1,150 @@
+@using RetroCollectionService.DataModels
+
+<div class="form-group row py-2">
+
+    <div class="col-md-2">
+        @if (IsNew)
+        {
+            <label class="form-label" for="expansionCardManufacturer">Manufacturer</label>
+            <InputText @bind-Value="Item.Manufacturer" id="expansionCardManufacturer" class="form-control mb-2" placeholder="Sound Blaster" />
+            <ValidationMessage For=@(() => Item.Manufacturer) />
+        }
+        else
+        {
+            <input type="text" readonly class="form-control-plaintext ps-2" value="@Item.Manufacturer" />
+        }
+    </div>
+
+    <div class="col-md-2">
+        @if (IsNew)
+        {
+            <label class="form-label" for="expansionCardModel">Model</label>
+            <InputText @bind-Value="Item.Model" id="expansionCardModel" class="form-control mb-2" placeholder="CT4250" />
+            <ValidationMessage For=@(() => Item.Model) />
+        }
+        else
+        {
+            <input type="text" readonly class="form-control-plaintext ps-2" value="@Item.Model" />
+        }
+    </div>
+
+    <div class="col-md-2">
+        @if (IsNew)
+        {
+            <label class="form-label" for="expansionCardType">Type</label>
+            <InputSelect @bind-Value="Item.Type" id="expansionCardType" class="form-select">
+                <option selected disabled></option>
+                @foreach (var type in Enum.GetValues<ExpansionCardTypes>())
+                {
+                    <option value="@type">@type.GetDisplayName()</option>
+                }
+            </InputSelect>
+            <ValidationMessage For=@(() => Item.Type) />
+        }
+        else
+        {
+            <input type="text" readonly class="form-control-plaintext ps-2" value="@Item.Type!.GetDisplayName()" />
+        }
+    </div>
+
+    <div class="col-md-2">
+        @if (IsNew)
+        {
+            <label class="form-label" for="expansionCardInterface">Interface</label>
+            <InputSelect @bind-Value="Item.Interface" id="expansionCardInterface" class="form-select">
+                <option selected disabled></option>
+                @foreach (var type in Enum.GetValues<ExpansionInterfaceTypes>())
+                {
+                    <option value="@type">@type.GetDisplayName()</option>
+                }
+            </InputSelect>
+            <ValidationMessage For=@(() => Item.Interface) />
+        }
+        else
+        {
+            <input type="text" readonly class="form-control-plaintext ps-2" value="@Item.Interface!.GetDisplayName()" />
+        }
+    </div>
+
+    @if (IsNew)
+    {
+        <div class="col-md-2 align-self-center pt-4">
+            <button type="button" class="btn btn-primary" @onclick="Add"><span class="bi bi-plus-circle-fill"></span> Add</button>
+        </div>
+    }
+    else
+    {
+        <div class="col-md-2">
+            <button type="button" class="btn btn-danger" @onclick="Remove"><span class="bi bi-x-circle-fill"></span> Remove</button>
+        </div>
+    }
+
+</div>
+
+@code
+{
+    [Parameter]
+    public ExpansionCard? Item { get; set; }
+
+    [Parameter]
+    public bool IsNew { get; set; } = false;
+
+    [Parameter]
+    public EventCallback<ExpansionCard> OnRemove { get; set; }
+    
+    [Parameter]
+    public EventCallback<ExpansionCard> OnAdd { get; set; }
+
+    [CascadingParameter]
+    public EditContext? EditContext { get; set; }
+
+    private ValidationMessageStore ValidationMessageStore { get; set; }
+
+    protected override void OnInitialized()
+    {
+        ValidationMessageStore = new ValidationMessageStore(EditContext);
+    }
+
+    private async Task Add()
+    {
+        ValidateForm();
+
+        if (EditContext.Validate())
+        {
+            if (OnAdd.HasDelegate)
+            {
+                await OnAdd.InvokeAsync(Item);
+            }
+        }
+    }
+
+    private async Task Remove()
+    {
+        if (OnRemove.HasDelegate)
+        {
+            await OnRemove.InvokeAsync(Item);
+        }
+    }
+
+    private void ValidateForm()
+    {
+        ValidationMessageStore.Clear();
+
+        if (Item.Manufacturer == null)
+        {
+            ValidationMessageStore.Add(() => Item.Manufacturer, "Must enter a manufacturer");
+        }
+        if (Item.Model == null)
+        {
+            ValidationMessageStore.Add(() => Item.Model, "Must enter a model");
+        }
+        if (Item.Type == null)
+        {
+            ValidationMessageStore.Add(() => Item.Type, "Must enter a type");
+        }
+        if (Item.Interface == null)
+        {
+            ValidationMessageStore.Add(() => Item.Interface, "Must enter a interface type");
+        }
+    }
+}

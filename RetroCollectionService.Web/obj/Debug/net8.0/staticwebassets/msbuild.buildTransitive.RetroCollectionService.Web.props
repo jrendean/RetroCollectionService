@@ -1,0 +1,3 @@
+﻿<Project>
+  <Import Project="../buildMultiTargeting/RetroCollectionService.Web.props" />
+</Project>

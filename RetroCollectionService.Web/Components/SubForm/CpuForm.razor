@@ -1,0 +1,32 @@
+@using RetroCollectionService.DataModels
+@inherits Editor<Cpu>
+
+<div class="form-group row">
+
+    <div class="col-md-2">
+        <label class="form-label" for="cpuManufacturer">Manufacturer</label>
+        <InputText @bind-Value="Value!.Manufacturer" id="cpuManufacturer" class="form-control mb-2" placeholder="Intel" />
+    </div>
+
+    <div class="col-md-2">
+        <label class="form-label" for="cpuModel">Model</label>
+        <InputText @bind-Value="Value!.Model" id="cpuModel" class="form-control mb-2" placeholder="Pentium" />
+    </div>
+
+    <div class="col-md-2">
+        <label class="form-label" for="cpuSpeed">Speed</label>
+        <div class="input-group">
+            <InputNumber @bind-Value="Value!.Speed" id="cpuSpeed" class="form-control" placeholder="233" />
+            <div class="input-group-btn">
+                <InputSelect @bind-Value="Value!.SpeedType" class="form-select">
+                    <option selected disabled></option>
+                    @foreach (var type in Enum.GetValues<SpeedTypes>())
+                    {
+                        <option value="@type">@type.GetDisplayName()</option>
+                    }
+                </InputSelect>
+            </div>
+        </div>
+    </div>
+
+</div>

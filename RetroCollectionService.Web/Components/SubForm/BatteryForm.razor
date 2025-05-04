@@ -1,0 +1,33 @@
+@using RetroCollectionService.DataModels
+@inherits Editor<Battery>
+
+<div class="form-group row py-2">
+
+    <div class="col-md-2">
+        <label class="form-label" for="batteryType">Type</label>
+        <InputText @bind-Value="Value!.Type" id="batteryType" class="form-control" placeholder="Type" />
+    </div>
+
+    <div class="col-md-2">
+        <label class="form-label" for="batterySize">Size</label>
+        <InputText @bind-Value="Value!.Size" id="batterySize" class="form-control" placeholder="Size" />
+    </div>
+
+    <div class="col-md-6">
+        <div class="form-check form-check-inline">
+            <InputCheckbox @bind-Value="Value!.IsWorking" id="batteryWorking" class="form-check-input" />
+            <label class="form-check-label" for="batteryWorking">Working</label>
+        </div>
+
+        <div class="form-check form-check-inline">
+            <InputCheckbox @bind-Value="Value!.WasRemoved" id="batteryWasRemoved" class="form-check-input" />
+            <label class="form-check-label" for="batteryWasRemoved">Removed</label>
+        </div>
+
+        <div class="form-check form-check-inline">
+            <InputCheckbox @bind-Value="Value!.WasReplaced" id="batteryWasReplaced" class="form-check-input" />
+            <label class="form-check-label" for="batteryWasReplaced">Replaced</label>
+        </div>
+    </div>
+
+</div>

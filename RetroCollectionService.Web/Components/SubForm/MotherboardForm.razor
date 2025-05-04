@@ -1,0 +1,198 @@
+@using RetroCollectionService.DataModels
+@inherits Editor<Motherboard>
+
+<div class="form-group row">
+
+    <div class="col-md-2">
+        <label class="form-label" for="motherboardManufacturer">Manufacturer</label>
+        <InputText @bind-Value="Value.Manufacturer" id="motherboardManufacturer" class="form-control mb-2" placeholder="ASUS" />
+    </div>
+
+    <div class="col-md-2">
+        <label class="form-label" for="motherboardModel">Model</label>
+        <InputText @bind-Value="Value.Model" id="motherboardModel" class="form-control mb-2" placeholder="P2B-2" />
+    </div>
+
+    <div class="col-md-2">
+        <label class="form-label" for="motherboardSocket">Socket</label>
+        <div class="input-group mb-2">
+            <InputSelect @bind-Value="Value.Socket" id="motherboardSocket" class="form-select">
+                <option selected disabled></option>
+                @foreach (var type in Enum.GetValues<CpuSocketTypes>())
+                {
+                    <option value="@type">@type.GetDisplayName()</option>
+                }
+            </InputSelect>
+        </div>
+    </div>
+
+    <div class="col-md-2">
+        <label class="form-label" for="motherboardChipset">Chipset</label>
+        <InputText @bind-Value="Value.Chipset" id="motherboardChipset" class="form-control mb-2" placeholder="440BX" />
+    </div>
+
+
+    <div class="form-group row">
+
+        <div class="col-md-3">
+            <label class="form-label" for="motherboardRamSlots">Ram Slots</label>
+            <div class="input-group">
+                <InputNumber @bind-Value="NewMemorySlotCount" id="newRamSlotCount" class="form-control mb-2" />
+                <div class="input-group-btn">
+                    <InputSelect @bind-Value="NewMemorySlotInterface" id="newRamSlotType" class="form-select">
+                        <option selected disabled></option>
+                        @foreach (var type in Enum.GetValues<RamPackageTypes>())
+                        {
+                            <option value="@type">@type.GetDisplayName()</option>
+                        }
+                    </InputSelect>
+                </div>
+            </div>
+            <button type="button" class="btn btn-primary" @onclick="AddRamSlot"><span class="bi bi-plus-circle-fill"></span> Add</button>
+            <ValidationMessage For=@(() => Value.MemorySlots) />
+
+            @foreach (var ramSlot in Value.MemorySlots ?? new Dictionary<RamPackageTypes, int>())
+            {
+                <div>
+                    <input type="text" readonly class="form-control-plaintext ps-2" value="@($"{ramSlot.Value} x {ramSlot.Key.GetDisplayName()}")" />
+                    <button type="button" class="btn btn-danger" @onclick="() => RemoveRamSlot(ramSlot.Key)"><span class="bi bi-x-circle-fill"></span> Remove</button>
+                </div>
+            }
+
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label" for="motherboardExpansionSlots">Expansion Slots</label>
+            <div class="input-group">
+                <InputNumber @bind-Value="NewExpansionSlotCount" id="newExpansionSlotCount" class="form-control mb-2" />
+                <div class="input-group-btn">
+                    <InputSelect @bind-Value="NewExpansionSlotInterface" id="newExpansionSlotType" class="form-select">
+                        <option selected disabled></option>
+                        @foreach (var type in Enum.GetValues<ExpansionInterfaceTypes>())
+                        {
+                            <option value="@type">@type.GetDisplayName()</option>
+                        }
+                    </InputSelect>
+                </div>
+            </div>
+            <button type="button" class="btn btn-primary" @onclick="AddExpansionSlot"><span class="bi bi-plus-circle-fill"></span> Add</button>
+            <ValidationMessage For=@(() => Value.ExpansionSlots) />
+
+            @foreach (var expansionSlot in Value?.ExpansionSlots ?? new Dictionary<ExpansionInterfaceTypes, int>())
+            {
+                <input type="text" readonly class="form-control-plaintext ps-2" value="@($"{expansionSlot.Value} x {expansionSlot.Key.GetDisplayName()}")" />
+                <button type="button" class="btn btn-danger" @onclick="() => RemoveExpansionSlot(expansionSlot.Key)"><span class="bi bi-x-circle-fill"></span> Remove</button>
+            }
+        </div>
+    </div>
+
+</div>
+
+@code
+{
+    @* [Parameter]
+    public Motherboard Item { get; set; }
+
+    [Parameter]
+    public EventCallback<Motherboard> ItemChanged { get; set; } *@
+
+    [CascadingParameter]
+    public EditContext? EditContext { get; set; }
+
+    private ValidationMessageStore ValidationMessageStore { get; set; }
+
+    private int? NewExpansionSlotCount { get; set; }
+
+    private ExpansionInterfaceTypes? NewExpansionSlotInterface { get; set; }
+
+    private int? NewMemorySlotCount { get; set; }
+
+    private RamPackageTypes? NewMemorySlotInterface { get; set; }
+
+    protected override void OnInitialized()
+    {
+        ValidationMessageStore = new ValidationMessageStore(EditContext);
+    }
+
+    private void AddRamSlot()
+    {
+        ValidateMemorySlots();
+
+        if (EditContext.Validate())
+        {
+            if (Value.MemorySlots == null)
+            {
+                Value.MemorySlots = new();
+            }
+            Value.MemorySlots.Add(NewMemorySlotInterface!.Value, NewMemorySlotCount!.Value);
+            NewMemorySlotInterface = null;
+            NewMemorySlotCount = null;
+        }
+    }
+
+    private void RemoveRamSlot(RamPackageTypes key)
+    {
+        Value.MemorySlots!.Remove(key);
+    }
+
+    private void ValidateMemorySlots()
+    {
+        ValidationMessageStore.Clear();
+
+        if (NewMemorySlotCount == null || NewMemorySlotCount <= 0)
+        {
+            ValidationMessageStore.Add(() => Value.MemorySlots, "Invalid expansion slot count");
+        }
+
+        if (NewMemorySlotInterface == null)
+        {
+            ValidationMessageStore.Add(() => Value.MemorySlots, "Must enter a interface type");
+        }
+
+        if (NewMemorySlotInterface != null && Value.MemorySlots != null && Value.MemorySlots.ContainsKey(NewMemorySlotInterface.Value))
+        {
+            ValidationMessageStore.Add(() => Value.MemorySlots, $"{NewMemorySlotInterface} has already been added");
+        }
+    }
+
+    private void AddExpansionSlot()
+    {
+        ValidateExpansionSlots();
+
+        if (EditContext.Validate())
+        {
+            if (Value.ExpansionSlots == null)
+            {
+                Value.ExpansionSlots = new();
+            }
+            Value.ExpansionSlots.Add(NewExpansionSlotInterface!.Value, NewExpansionSlotCount!.Value);
+            NewExpansionSlotInterface = null;
+            NewExpansionSlotCount = null;
+        }
+    }
+
+    private void RemoveExpansionSlot(ExpansionInterfaceTypes key)
+    {
+        Value.ExpansionSlots!.Remove(key);
+    }
+
+    private void ValidateExpansionSlots()
+    {
+        ValidationMessageStore.Clear();
+
+        if (NewExpansionSlotCount == null || NewExpansionSlotCount <= 0)
+        {
+            ValidationMessageStore.Add(() => Value.ExpansionSlots, "Invalid expansion slot count");
+        }
+        
+        if (NewExpansionSlotInterface == null)
+        {
+            ValidationMessageStore.Add(() => Value.ExpansionSlots, "Must enter a interface type");
+        }
+
+        if (NewExpansionSlotInterface != null && Value.ExpansionSlots != null && Value.ExpansionSlots.ContainsKey(NewExpansionSlotInterface.Value))
+        {
+            ValidationMessageStore.Add(() => Value.ExpansionSlots, $"{NewExpansionSlotInterface} has already been added");
+        }
+    }
+}

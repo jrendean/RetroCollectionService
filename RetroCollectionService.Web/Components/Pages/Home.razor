@@ -1,0 +1,224 @@
+﻿@page "/"
+@using RetroCollectionService.DataModels
+@inject NavigationManager Navigation
+@inject ComputersApiClient ComputersApi
+
+<PageTitle>Retro Collection</PageTitle>
+
+<div class="container">
+    <h1>Retro Collection Catalog</h1>
+
+    <h2>Computers</h2>
+    <div class="mb-3">
+        <button class="btn btn-primary" @onclick="NavigateToAddComputer">Add New Computer</button>
+    </div>
+
+    @if (computers == null)
+    {
+        <p>Loading...</p>
+    }
+    else if (!computers.Any())
+    {
+        <p>No computers found. Add your first!</p>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-3 g-4">
+            @foreach (var computer in computers)
+            {
+                <div class="col">
+                    <div class="card h-100">
+                        @if (computer.Photos != null && computer.Photos.Any(i => i.IsPrimary))
+                        {
+                            <img src="@computer.Photos.First(i => i.IsPrimary).BlobUrl" 
+                                 class="card-img-top" 
+                                 alt="@computer.Model">
+                        }
+                        <div class="card-body">
+                            <h5 class="card-title">@computer.Type</h5>
+                            <h6 class="card-subtitle mb-2 text-muted">
+                                @computer.Manufacturer (@computer.ReleaseDate)
+                            </h6>
+                            <p class="card-text">@computer.Model</p>
+                            <button class="btn btn-primary" 
+                                    @onclick="() => NavigateToEditComputer(computer.Id)">
+                                Edit
+                            </button>
+                            <button class="btn btn-danger" 
+                                    @onclick="() => DeleteComputer(computer.Id)">
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    <br/>
+
+    <h2>Components</h2>
+    <div class="mb-3">
+        <button class="btn btn-primary" @onclick="NavigateToAddComponent">Add New Component</button>
+    </div>
+
+    @if (components == null)
+    {
+        <p>Loading...</p>
+    }
+    else if (!components.Any())
+    {
+        <p>No components found. Add your first!</p>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-3 g-4">
+            @foreach (var component in components)
+            {
+                <div class="col">
+                    <div class="card h-100">
+                        @if (component.Photos != null && component.Photos.Any(i => i.IsPrimary))
+                        {
+                            <img src="@component.Photos.First(i => i.IsPrimary).BlobUrl" 
+                                 class="card-img-top" 
+                                 alt="@component.Model">
+                        }
+                        <div class="card-body">
+                            @* <h5 class="card-title">@component.Type</h5> *@
+                            <h6 class="card-subtitle mb-2 text-muted">
+                                @component.Manufacturer
+                            </h6>
+                            <p class="card-text">@component.Model</p>
+                            <button class="btn btn-primary" 
+                                    @onclick="() => NavigateToEditComponent(component.Id)">
+                                Edit
+                            </button>
+                            <button class="btn btn-danger" 
+                                    @onclick="() => DeleteComponent(component.Id)">
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    <br/>
+
+    <h2>Game Systems</h2>
+    <div class="mb-3">
+        <button class="btn btn-primary" @onclick="NavigateToAddGameSystem">Add New Game System</button>
+    </div>
+
+    @if (gameSystems == null)
+    {
+        <p>Loading...</p>
+    }
+    else if (!gameSystems.Any())
+    {
+        <p>No Game Systems found. Add your first!</p>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-3 g-4">
+            @foreach (var gameSystem in gameSystems)
+            {
+                <div class="col">
+                    <div class="card h-100">
+                        @if (gameSystem.Photos != null && gameSystem.Photos.Any(i => i.IsPrimary))
+                        {
+                            <img src="@gameSystem.Photos.First(i => i.IsPrimary).BlobUrl" 
+                                 class="card-img-top" 
+                                 alt="@gameSystem.Model">
+                        }
+                        <div class="card-body">
+                            @* <h5 class="card-title">@gameSystem.Type</h5> *@
+                            <h6 class="card-subtitle mb-2 text-muted">
+                                @gameSystem.Manufacturer (@gameSystem.ReleaseDate)
+                            </h6>
+                            <p class="card-text">@gameSystem.Model</p>
+                            <button class="btn btn-primary" 
+                                    @onclick="() => NavigateToEditComputer(gameSystem.Id)">
+                                Edit
+                            </button>
+                            <button class="btn btn-danger" 
+                                    @onclick="() => DeleteComputer(gameSystem.Id)">
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private List<Computer>? computers;
+
+    private List<Component>? components;
+
+    private List<GameSystem>? gameSystems;
+
+    protected override async Task OnInitializedAsync()
+    {
+        computers = await this.ComputersApi.GetComputersAsync();
+        //components = await this.ComponentsApi.GetComponentsAsync();
+        //gameSystems = await this.GameSystemsApi.GetGameSystemsAsync();
+    }
+
+    private void NavigateToAddComputer()
+    {
+        this.Navigation.NavigateTo("/addcomputer");
+    }
+
+    private void NavigateToEditComputer(Guid id)
+    {
+        this.Navigation.NavigateTo($"/editcomputer/{id}");
+    }
+
+    private async Task DeleteComputer(Guid id)
+    {
+        @* if (await this.ComputersApi.DeleteComputerAsync(id) is { IsSuccessStatusCode: true })
+        {
+            computers = await this.ComputersApi.GetComputersAsync();
+        } *@
+    }
+
+    private void NavigateToAddComponent()
+    {
+        this.Navigation.NavigateTo("/addcomponent");
+    }
+
+    private void NavigateToEditComponent(Guid id)
+    {
+        this.Navigation.NavigateTo($"/editcomponent/{id}");
+    }
+
+    private async Task DeleteComponent(Guid id)
+    {
+        @* if (await this.ComponentsApi.DeleteComponentAsync(id) is { IsSuccessStatusCode: true })
+        {
+            components = await this.ComponentsApi.GetComponentsAsync();
+        } *@
+    }
+
+    private void NavigateToAddGameSystem()
+    {
+        this.Navigation.NavigateTo("/addgamesystem");
+    }
+
+    private void NavigateToEditGameSystem(Guid id)
+    {
+        this.Navigation.NavigateTo($"/editgamesystem/{id}");
+    }
+
+    private async Task DeleteGameSystem(Guid id)
+    {
+        @* if (await this.GameSystemsApi.DeleteGameSystemAsync(id) is { IsSuccessStatusCode: true })
+        {
+            gameSystem = await this.GameSystemsApi.GetGameSystemsAsync();
+        } *@
+    }
+}

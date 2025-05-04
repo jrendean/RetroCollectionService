@@ -1,0 +1,46 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RetroCollectionService.AppHost", "RetroCollectionService.AppHost\RetroCollectionService.AppHost.csproj", "{D29BB91A-876C-4A18-BB9F-9FA18B8D36C9}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RetroCollectionService.ServiceDefaults", "RetroCollectionService.ServiceDefaults\RetroCollectionService.ServiceDefaults.csproj", "{6D677419-14CC-46F1-B4DB-5A8CA18F9B0A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RetroCollectionService.ApiService", "RetroCollectionService.ApiService\RetroCollectionService.ApiService.csproj", "{A289986D-B333-4208-A5D3-2361A7D825DC}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RetroCollectionService.Web", "RetroCollectionService.Web\RetroCollectionService.Web.csproj", "{29AF5ECE-99A2-47A3-88D6-EEC03400EF62}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RetroCollectionService.DataModels", "DataModels\RetroCollectionService.DataModels.csproj", "{7B7204C4-EE97-43B0-8607-BC98F8AEFEEA}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{D29BB91A-876C-4A18-BB9F-9FA18B8D36C9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D29BB91A-876C-4A18-BB9F-9FA18B8D36C9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D29BB91A-876C-4A18-BB9F-9FA18B8D36C9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D29BB91A-876C-4A18-BB9F-9FA18B8D36C9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6D677419-14CC-46F1-B4DB-5A8CA18F9B0A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6D677419-14CC-46F1-B4DB-5A8CA18F9B0A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6D677419-14CC-46F1-B4DB-5A8CA18F9B0A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6D677419-14CC-46F1-B4DB-5A8CA18F9B0A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A289986D-B333-4208-A5D3-2361A7D825DC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A289986D-B333-4208-A5D3-2361A7D825DC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A289986D-B333-4208-A5D3-2361A7D825DC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A289986D-B333-4208-A5D3-2361A7D825DC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{29AF5ECE-99A2-47A3-88D6-EEC03400EF62}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{29AF5ECE-99A2-47A3-88D6-EEC03400EF62}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{29AF5ECE-99A2-47A3-88D6-EEC03400EF62}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{29AF5ECE-99A2-47A3-88D6-EEC03400EF62}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7B7204C4-EE97-43B0-8607-BC98F8AEFEEA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7B7204C4-EE97-43B0-8607-BC98F8AEFEEA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7B7204C4-EE97-43B0-8607-BC98F8AEFEEA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7B7204C4-EE97-43B0-8607-BC98F8AEFEEA}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,11 @@
+/Users/jr/git/jrendean/RetroCollectionService/DataModels/bin/Debug/net8.0/RetroCollectionService.DataModels.deps.json
+/Users/jr/git/jrendean/RetroCollectionService/DataModels/bin/Debug/net8.0/RetroCollectionService.DataModels.dll
+/Users/jr/git/jrendean/RetroCollectionService/DataModels/bin/Debug/net8.0/RetroCollectionService.DataModels.pdb
+/Users/jr/git/jrendean/RetroCollectionService/DataModels/obj/Debug/net8.0/RetroCollectionService.DataModels.GeneratedMSBuildEditorConfig.editorconfig
+/Users/jr/git/jrendean/RetroCollectionService/DataModels/obj/Debug/net8.0/RetroCollectionService.DataModels.AssemblyInfoInputs.cache
+/Users/jr/git/jrendean/RetroCollectionService/DataModels/obj/Debug/net8.0/RetroCollectionService.DataModels.AssemblyInfo.cs
+/Users/jr/git/jrendean/RetroCollectionService/DataModels/obj/Debug/net8.0/RetroCollectionService.DataModels.csproj.CoreCompileInputs.cache
+/Users/jr/git/jrendean/RetroCollectionService/DataModels/obj/Debug/net8.0/RetroCollectionService.DataModels.dll
+/Users/jr/git/jrendean/RetroCollectionService/DataModels/obj/Debug/net8.0/refint/RetroCollectionService.DataModels.dll
+/Users/jr/git/jrendean/RetroCollectionService/DataModels/obj/Debug/net8.0/RetroCollectionService.DataModels.pdb
+/Users/jr/git/jrendean/RetroCollectionService/DataModels/obj/Debug/net8.0/ref/RetroCollectionService.DataModels.dll

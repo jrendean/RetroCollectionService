@@ -1,0 +1,26 @@
+@using RetroCollectionService.DataModels
+@inherits Editor<Screen>
+
+<div class="form-group row py-2">
+
+    <div class="col-md-2 row">
+        <label class="form-label" for="screenSize">Size</label>
+        <InputNumber @bind-Value="Value!.Size" id="screenSize" class="form-control" />
+    </div>
+
+    <div class="col-md-2 row">
+        <label class="form-label" for="screenResolution">Resolution</label>
+        <InputText @bind-Value="Value!.Resolution" id="screenResolution" class="form-control" placeholder="800x600" />
+    </div>
+
+    <div class="col-md-2">
+        <label class="form-label" for="screenType">Type</label>
+        <InputText @bind-Value="Value!.Type" id="screenType" class="form-control" placeholder="TFT" />
+    </div>
+
+    <div class="col-md-2">
+        <label class="form-label" for="screenBits">Bits</label>
+        <InputNumber @bind-Value="Value!.Bits" id="screenBits" class="form-control" />
+    </div>
+
+</div>

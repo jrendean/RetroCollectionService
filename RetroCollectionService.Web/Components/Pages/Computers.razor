@@ -1,0 +1,144 @@
+﻿@page "/computers"
+@attribute [StreamRendering(true)]
+@attribute [OutputCache(Duration = 5)]
+@using System.Net.Http.Headers
+@using System.Net
+@using RetroCollectionService.DataModels
+@rendermode InteractiveServer
+
+@inject ComputersApiClient ComputersApi
+
+<PageTitle>Computers</PageTitle>
+
+<h1>Computer</h1>
+
+<p>The list of computers in my collection.</p>
+
+@if (computers == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Type</th>
+                <th>Manufacturer</th>
+                <th>Model</th>
+                <th>CPU</th>
+                <th>RAM</th>
+                <th>Drives</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var computer in computers)
+            {
+                <tr>
+                    <td>@computer.Type</td>
+                    <td>@computer.Manufacturer</td>
+                    <td>@computer.Model</td>
+                    <td>@($"{computer.Cpu.Speed} {computer.Cpu.SpeedType}")</td>
+                    <td>@($"{computer.Ram?.Sum(r => r.Size) ?? 0} {computer.Ram?.FirstOrDefault()?.SizeType}")</td>
+                    <td>@(computer.Drives?.Count ?? 0)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <button class="btn btn-primary" @onclick="Create">Create</button>
+
+    <br/>
+    <br/>
+    <br/>
+    <div>Open camera</div>
+    <br/>
+    <InputFile OnChange="OnInputFileChange" multiple accept="image/*" capture />
+
+    @if (isUploading)
+    {
+        <p>Uploading...</p>
+    }
+    else
+    {
+        <ul>
+            @foreach (var file in loadedFiles)
+            {
+                <li>
+                    <ul>
+                        <li>Name: @file.Name</li>
+                        <li>Last modified: @file.LastModified.ToString()</li>
+                        <li>Size (bytes): @file.Size</li>
+                        <li>Content type: @file.ContentType</li>
+                        <li>Extension: @Path.GetExtension(file.Name)</li>
+                        <li > 
+                            <img alt="" src="@base64data" style="height:100px;width:100px;"/>
+                        </li>
+                    </ul>
+                </li>
+            }
+        </ul>
+    }
+}
+
+@code {
+    private List<Computer>? computers;
+    private List<IBrowserFile> loadedFiles = new();
+    private bool isUploading;
+    private string base64data = ""; //you can set a defaut image
+
+    protected override async Task OnInitializedAsync()
+    {
+        await this.GetComputers();
+    }
+
+    private async Task GetComputers()
+    {
+        computers = await ComputersApi.GetComputersAsync();
+    }
+
+    private async Task Create()
+    {
+        //long maxFileSize = 1024 * 15;
+        using var content = new MultipartFormDataContent();
+
+        foreach (var file in loadedFiles)
+        {
+            var fileContent = new StreamContent(file.OpenReadStream(/*maxFileSize*/));
+
+            fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+
+            content.Add(
+                content: fileContent,
+                name: "\"photos\"",
+                fileName: file.Name);
+        }
+
+        await this.ComputersApi.CreateComputerAsync(content);
+        //this.StateHasChanged();
+        await this.GetComputers();
+    }
+
+    private async Task OnInputFileChange(InputFileChangeEventArgs e)
+    {
+        isUploading = true;
+
+        loadedFiles.Clear();
+
+        foreach (var file in e.GetMultipleFiles(5))
+        {
+            loadedFiles.Add(file);
+
+            var resizedFile = await file.RequestImageFileAsync(file.ContentType, 640, 480); // resize the image file
+            var buf = new byte[resizedFile.Size]; // allocate a buffer to fill with the file's data
+            using (var stream = resizedFile.OpenReadStream())
+            {
+                await stream.ReadAsync(buf); // copy the stream to the buffer
+            }
+            base64data = "data:image/png;base64," + Convert.ToBase64String(buf); // convert to a base64 string!! 
+
+        }
+
+        isUploading = false;
+    }
+}

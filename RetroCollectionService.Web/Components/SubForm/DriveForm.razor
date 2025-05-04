@@ -1,0 +1,186 @@
+@using RetroCollectionService.DataModels
+
+<div class="form-group row py-2">
+
+    <div class="col-md-2">
+        @if (IsNew)
+        {
+            <label class="form-label" for="driveManufacturer">Manufacturer</label>
+            <InputText @bind-Value="Item.Manufacturer" id="driveManufacturer" class="form-control mb-2" placeholder="Western Digital" />
+            <ValidationMessage For=@(() => Item.Manufacturer) />
+        }
+        else
+        {
+            <input type="text" readonly class="form-control-plaintext ps-2" value="@Item.Manufacturer" />
+        }
+    </div>
+
+    <div class="col-md-2">
+        @if (IsNew)
+        {
+            <label class="form-label" for="driveModel">Model</label>
+            <InputText @bind-Value="Item.Model" id="driveModel" class="form-control mb-2" placeholder="WDC3200" />
+            <ValidationMessage For=@(() => Item.Model) />
+        }
+        else
+        {
+            <input type="text" readonly class="form-control-plaintext ps-2" value="@Item.Model" />
+        }
+    </div>
+
+    <div class="col-md-2">
+        @if (IsNew)
+        {
+            <label class="form-label" for="driveType">Type</label>
+            <InputSelect @bind-Value="Item.DriveType" id="driveType" class="form-select">
+                <option selected disabled></option>
+                @foreach (var type in Enum.GetValues<DriveTypes>())
+                {
+                    <option value="@type">@type.GetDisplayName()</option>
+                }
+            </InputSelect>
+            <ValidationMessage For=@(() => Item.DriveType) />
+        }
+        else
+        {
+            <input type="text" readonly class="form-control-plaintext ps-2" value="@Item.DriveType.GetDisplayName()" />
+        }
+    </div>
+
+    <div class="col-md-2">
+        @if (IsNew)
+        {
+            <label class="form-label" for="driveInterface">Interface</label>
+            <InputSelect @bind-Value="Item.Interface" id="driveInterface" class="form-select">
+                <option selected disabled></option>
+                @foreach (var type in Enum.GetValues<DriveInterfaceTypes>())
+                {
+                    <option value="@type">@type.GetDisplayName()</option>
+                }
+            </InputSelect>
+            <ValidationMessage For=@(() => Item.Interface) />
+        }
+        else
+        {
+            <input type="text" readonly class="form-control-plaintext ps-2" value="@Item.Interface.GetDisplayName()" />
+        }
+    </div>
+
+    <div class="col-md-2">
+        @if (IsNew)
+        {
+            <label class="form-label" for="driveSize">Size</label>
+            <div class="input-group">
+                <InputNumber @bind-Value="Item.Size" id="driveSize" class="form-control" placeholder="8" />
+                <div class="input-group-btn">
+                    <InputSelect @bind-Value="Item.SizeType" class="form-select">
+                        <option selected disabled></option>
+                        @foreach (var type in Enum.GetValues<SizeTypes>())
+                        {
+                            <option value="@type">@type.GetDisplayName()</option>
+                        }
+                    </InputSelect>
+                </div>
+            </div>
+
+            <ValidationMessage For=@(() => Item.Size) />
+            <ValidationMessage For=@(() => Item.SizeType) />
+        }
+        else
+        {
+            <input type="text" readonly class="form-control-plaintext ps-2" value="@($"{Item.Size} {Item.SizeType.GetDisplayName()}")" />
+        }
+    </div>
+
+    @if (IsNew)
+    {
+        <div class="col-md-2 align-self-center pt-4">
+            <button type="button" class="btn btn-primary" @onclick="Add"><span class="bi bi-plus-circle-fill"></span> Add</button>
+        </div>
+    }
+    else
+    {
+        <div class="col-md-2">
+            <button type="button" class="btn btn-danger" @onclick="Remove"><span class="bi bi-x-circle-fill"></span> Remove</button>
+        </div>
+    }
+
+</div>
+
+@code
+{
+    [Parameter]
+    public Drive Item { get; set; }
+
+    [Parameter]
+    public bool IsNew { get; set; } = false;
+
+    [Parameter]
+    public EventCallback<Drive> OnRemove { get; set; }
+    
+    [Parameter]
+    public EventCallback<Drive> OnAdd { get; set; }
+
+    [CascadingParameter]
+    public EditContext? EditContext { get; set; }
+
+    private ValidationMessageStore ValidationMessageStore { get; set; }
+
+    protected override void OnInitialized()
+    {
+        ValidationMessageStore = new ValidationMessageStore(EditContext);
+    }
+
+    private async Task Add()
+    {
+        ValidateForm();
+
+        if (EditContext.Validate())
+        {
+            if (OnAdd.HasDelegate)
+            {
+                await OnAdd.InvokeAsync(Item);
+            }
+
+            //ValidationMessageStore.Clear();
+        }
+    }
+
+    private async Task Remove()
+    {
+        if (OnRemove.HasDelegate)
+        {
+            await OnRemove.InvokeAsync(Item);
+        }
+    }
+
+    private void ValidateForm()
+    {
+        ValidationMessageStore.Clear();
+
+        if (Item.Manufacturer == null)
+        {
+            ValidationMessageStore.Add(() => Item.Manufacturer, "Must enter a manufacturer");
+        }
+        if (Item.Model == null)
+        {
+            ValidationMessageStore.Add(() => Item.Model, "Must enter a model");
+        }
+        if (Item.DriveType == null)
+        {
+            ValidationMessageStore.Add(() => Item.DriveType, "Must enter a drive type");
+        }
+        if (Item.Interface == null)
+        {
+            ValidationMessageStore.Add(() => Item.Interface, "Must enter a interface type");
+        }
+        if (Item.Size == null)
+        {
+            ValidationMessageStore.Add(() => Item.Size, "Must enter a size");
+        }
+        if (Item.SizeType == null)
+        {
+            ValidationMessageStore.Add(() => Item.SizeType, "Must enter a size type");
+        }
+    }
+}

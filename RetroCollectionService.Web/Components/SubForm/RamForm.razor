@@ -1,0 +1,145 @@
+@using RetroCollectionService.DataModels
+@using Microsoft.AspNetCore.Components.Forms
+
+<div class="form-group row py-2">
+
+    <div class="col-md-2">
+        @if (IsNew)
+        {
+            <label class="form-label" for="ramSize">Size</label>
+            <div class="input-group">
+                <InputNumber @bind-Value="Item.Size" id="ramSize" class="form-control" placeholder="8" />
+                <div class="input-group-btn">
+                    <InputSelect @bind-Value="Item.SizeType" id="ramSize" class="form-select">
+                        <option selected disabled></option>
+                        @foreach (var type in Enum.GetValues<SizeTypes>())
+                        {
+                            <option value="@type">@type.GetDisplayName()</option>
+                        }
+                    </InputSelect>
+                </div>
+            </div>
+
+            <ValidationMessage For=@(() => Item.Size) />
+            <ValidationMessage For=@(() => Item.SizeType) />
+        }
+        else
+        {
+            <input type="text" readonly class="form-control-plaintext ps-2" value="@($"{Item.Size} {Item.SizeType.GetDisplayName()}")" />
+        }
+    </div>
+
+    <div class="col-md-2">
+        @if (IsNew)
+        {
+            <label class="form-label" for="ramPackage">Package</label>
+            <InputSelect @bind-Value="Item.RamPackageTypes" id="ramPackage" class="form-select">
+                <option selected disabled></option>
+                @foreach (var type in Enum.GetValues<RamPackageTypes>())
+                {
+                    <option value="@type">@type.GetDisplayName()</option>
+                }
+            </InputSelect>
+
+            <ValidationMessage For=@(() => Item.RamPackageTypes) />
+        }
+        else
+        {
+            <input type="text" readonly class="form-control-plaintext ps-2" value="@Item.RamPackageTypes.GetDisplayName()" />
+        }
+    </div>
+
+    <div class="col-md-1">
+        @if (IsNew)
+        {
+            <label class="form-label" for="ramSpeed">Speed</label>
+            <InputText @bind-Value="Item.Speed" id="ramSpeed" class="form-control mb-2" placeholder="100" />
+            <ValidationMessage For=@(() => Item.Speed) />
+        }
+        else
+        {
+            <input type="text" readonly class="form-control-plaintext ps-2" value="@Item.Speed" />
+        }
+    </div>
+
+    @if (IsNew)
+    {
+        <div class="col-md-2 align-self-center pt-4">
+            <button type="button" class="btn btn-primary" @onclick="Add"><span class="bi bi-plus-circle-fill"></span> Add</button>
+        </div>
+    }
+    else
+    {
+        <div class="col-md-2">
+            <button type="button" class="btn btn-danger" @onclick="Remove"><span class="bi bi-x-circle-fill"></span> Remove</button>
+        </div>
+    }
+
+</div>
+
+@code
+{
+    [Parameter]
+    public Ram Item { get; set; }
+
+    [Parameter]
+    public bool IsNew { get; set; } = false;
+
+    [Parameter]
+    public EventCallback<Ram> OnRemove { get; set; }
+
+    [Parameter]
+    public EventCallback<Ram> OnAdd { get; set; }
+
+    [CascadingParameter]
+    public EditContext? EditContext { get; set; }
+
+    private ValidationMessageStore ValidationMessageStore { get; set; }
+
+    protected override void OnInitialized()
+    {
+        ValidationMessageStore = new ValidationMessageStore(EditContext);
+    }
+
+    private async Task Add()
+    {
+        ValidateForm();
+
+        if (EditContext.Validate())
+        {
+            if (OnAdd.HasDelegate)
+            {
+                await OnAdd.InvokeAsync(Item);
+            }
+        }
+    }
+
+    private async Task Remove()
+    {
+        if (OnRemove.HasDelegate)
+        {
+            await OnRemove.InvokeAsync(Item);
+        }
+    }
+    private void ValidateForm()
+    {
+        ValidationMessageStore.Clear();
+
+        if (Item.Size == null)
+        {
+            ValidationMessageStore.Add(() => Item.Size, "Must enter a size");
+        }
+        if (Item.SizeType == null)
+        {
+            ValidationMessageStore.Add(() => Item.SizeType, "Must enter a size type");
+        }
+        if (Item.RamPackageTypes == null)
+        {
+            ValidationMessageStore.Add(() => Item.RamPackageTypes, "Must enter a package type");
+        }
+        if (Item.Speed == null)
+        {
+            ValidationMessageStore.Add(() => Item.Speed, "Must enter a speed");
+        }
+    }
+}

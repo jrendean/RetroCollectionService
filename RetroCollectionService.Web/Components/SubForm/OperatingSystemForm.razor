@@ -1,0 +1,127 @@
+@using RetroCollectionService.DataModels
+
+<div class="form-group row py-2">
+
+    <div class="col-md-2">
+        @if (IsNew)
+        {
+            <label class="form-label" for="operatingSystemManufacturer">Manufacturer</label>
+            <InputText @bind-Value="Item.Manufacturer" id="operatingSystemManufacturer" class="form-control mb-2" placeholder="Microsoft" />
+            <ValidationMessage For=@(() => Item.Manufacturer) />
+        }
+        else
+        {
+            <input type="text" readonly class="form-control-plaintext ps-2" value="@Item.Manufacturer" />
+        }
+    </div>
+
+    <div class="col-md-2">
+        @if (IsNew)
+        {
+            <label class="form-label" for="operatingSystemName">Name</label>
+            <InputText @bind-Value="Item.Name" id="operatingSystemName" class="form-control mb-2" placeholder="Windows" />
+            <ValidationMessage For=@(() => Item.Name) />
+        }
+        else
+        {
+            <input type="text" readonly class="form-control-plaintext ps-2" value="@Item.Name" />
+        }
+    </div>
+
+    <div class="col-md-2">
+        @if (IsNew)
+        {
+            <label class="form-label" for="operatingSystemVersion">Version</label>
+            <InputText @bind-Value="Item.Version" id="operatingSystemVersion" class="form-control mb-2" placeholder="3.1" />
+            <ValidationMessage For=@(() => Item.Version) />
+        }
+        else
+        {
+            <input type="text" readonly class="form-control-plaintext ps-2" value="@Item.Version" />
+        }
+    </div>
+
+    @if (IsNew)
+    {
+        <div class="col-md-2 align-self-center pt-4">
+            <button type="button" class="btn btn-primary" @onclick="Add"><span class="bi bi-plus-circle-fill"></span> Add</button>
+        </div>
+    }
+    else
+    {
+        <div class="col-md-2">
+            <button type="button" class="btn btn-danger" @onclick="Remove"><span class="bi bi-x-circle-fill"></span> Remove</button>
+        </div>
+    }
+
+</div>
+
+@code
+{
+    [Parameter]
+    public DataModels.OperatingSystem Item { get; set; }
+
+    [Parameter]
+    public bool IsNew { get; set; } = false;
+
+    [Parameter]
+    public EventCallback<DataModels.OperatingSystem> OnRemove { get; set; }
+
+    [Parameter]
+    public EventCallback<DataModels.OperatingSystem> OnAdd { get; set; }
+
+    [CascadingParameter]
+    public EditContext? EditContext { get; set; }
+    //private EditContext? EditContext { get; set; }
+
+    private ValidationMessageStore ValidationMessageStore { get; set; }
+
+    protected override void OnInitialized()
+    {
+        //EditContext = new EditContext(Item);
+        //EditContext.EnableDataAnnotationsValidation();
+        ValidationMessageStore = new ValidationMessageStore(EditContext);
+    }
+
+    private async Task Add()
+    {
+        ValidateForm();
+
+        if (EditContext.Validate())
+        {
+            if (OnAdd.HasDelegate)
+            {
+                await OnAdd.InvokeAsync(Item);
+            }
+        }
+    }
+
+    private async Task Remove()
+    {
+        if (OnRemove.HasDelegate)
+        {
+            await OnRemove.InvokeAsync(Item);
+        }
+    }
+
+    private void ValidateForm()
+    {
+        ValidationMessageStore.Clear();
+
+        if (Item.Manufacturer == null)
+        {
+            ValidationMessageStore.Add(() => Item.Manufacturer, "Must enter a manufacturer");
+            EditContext?.NotifyValidationStateChanged();
+        }
+        if (Item.Name == null)
+        {
+            ValidationMessageStore.Add(() => Item.Name, "Must enter a name");
+            EditContext?.NotifyValidationStateChanged();
+        }
+        if (Item.Version == null)
+        {
+            ValidationMessageStore.Add(() => Item.Version, "Must enter a version");
+            EditContext?.NotifyValidationStateChanged();
+        }
+    }
+}
